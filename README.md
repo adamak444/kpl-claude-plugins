@@ -11,19 +11,13 @@ Návrh a interní dokumentace: interní repo na Forgeji (`a.fiala/claude-plugins
 | `/kpl:save` nebo „ulož to" | doptá se (i na projekt, když není jasný), zapíše předání, při prvním uložení založí repo projektu |
 
 ## Instalace
-Otevřete **PowerShell** (Start → napsat „PowerShell“) a vložte tento řádek:
-```powershell
-irm https://raw.githubusercontent.com/adamak444/kpl-claude-plugins/main/install.ps1 | iex
-```
-Pak zavřete a znovu otevřete Claude (Claude Desktop → záložka **Code**, nebo `claude` v terminálu). Claude se sám
+V Claude Desktop: **Nastavení → Plugins → Add → Add marketplace** → zadat `adamak444/kpl-claude-plugins`
+→ u pluginu **kpl** zvolit instalaci. Pak otevřít novou session v záložce **Code** (lokální). Claude se sám
 zeptá na váš obor a při prvním použití otevře prohlížeč: **Přihlásit přes Microsoft → Povolit**.
 
-- Nepotřebuje admin práva, nic neinstaluje do systému – jen přidá plugin do vašeho nastavení Claude
-  (`%USERPROFILE%\.claude\settings.json`, záloha `settings.json.bak-kpl`).
-- Potřebuje **Git for Windows** (skript to zkontroluje).
-- Funguje v Claude Code (terminál) a v záložce Code v Claude Desktop (lokální session); ne v běžném chatu ani Coworku.
-- Odinstalace: `& ([scriptblock]::Create((irm https://raw.githubusercontent.com/adamak444/kpl-claude-plugins/main/install.ps1))) -Uninstall`
-- Ručně v Claude Code: `/plugin marketplace add adamak444/kpl-claude-plugins` a `/plugin install kpl@kpl`.
+- Potřebuje **Git for Windows**.
+- Funguje v záložce Code v Claude Desktop a v Claude Code v terminálu; ne v běžném chatu ani Coworku.
+- V Claude Code (terminál) lze i příkazy: `/plugin marketplace add adamak444/kpl-claude-plugins` a `/plugin install kpl@kpl`.
 
 ## Repo projektu na Forgeji (`KPL-context/<číslo>`)
 ```
@@ -36,7 +30,6 @@ Do repa se ukládá jen Markdown (výkresy, modely a data zůstávají na síťo
 
 ## Struktura tohoto repa
 ```
-install.ps1                       instalace jednim radkem (irm ... | iex)
 .claude-plugin/marketplace.json   marketplace
 plugins/kpl/                      plugin: config.json, hooks/, skills/, scripts/ (PowerShell 5.1), templates/
 deploy/managed-settings.example.json
