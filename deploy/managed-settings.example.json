@@ -1,0 +1,11 @@
+{
+  "extraKnownMarketplaces": {
+    "kpl": {
+      "source": { "source": "github", "repo": "adamak444/kpl-claude-plugins" },
+      "autoUpdate": true
+    }
+  },
+  "enabledPlugins": {
+    "kpl@kpl": true
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "kpl",
+  "owner": { "name": "KPL" },
+  "metadata": { "description": "Interni Claude Code pluginy KPL" },
+  "plugins": [
+    {
+      "name": "kpl",
+      "source": "./plugins/kpl",
+      "description": "Sdileny kontext projektu na Forgeji: /kpl:setup, /kpl:load, /kpl:save"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+# Kontext = jen Markdown. Výkresy, modely, data a programy patří na síťový disk / do svých rep.
+*
+!*/
+!*.md
+!.gitignore
+!.gitattributes
+!.gitkeep

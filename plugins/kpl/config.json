@@ -1,0 +1,13 @@
+{
+  "forgejoUrl": "https://git.kpl-design.cz",
+  "org": "KPL-context",
+  "repoPrefix": "",
+  "gcmClientId": "e0b0fcc9-219a-40a2-9269-ad7e0f561db2",
+  "obory": ["01_MECH", "02_SW", "03_SIM", "04_ELE", "05_3DP"],
+  "testRemoteDir": "",
+  "enforceSetup": "soft",
+  "reminderMinutes": 60,
+  "reminderMode": "ask",
+  "loadMaxLogs": 5,
+  "limits": { "readme": 60, "context": 50, "log": 30 }
+}
