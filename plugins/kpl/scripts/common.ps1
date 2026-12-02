@@ -71,9 +71,18 @@ function Invoke-Git {
     $psi.RedirectStandardInput = $true
     $psi.StandardOutputEncoding = $script:Utf8
     $psi.StandardErrorEncoding = $script:Utf8
-    $p = [System.Diagnostics.Process]::Start($psi)
-    if ($StdIn) { $p.StandardInput.Write($StdIn) }
-    $p.StandardInput.Close()
+    # Vstup procesu se koduje podle [Console]::InputEncoding; v UTF-8 konzoli (napr. Claude Desktop)
+    # by .NET poslal na zacatek BOM a git credential by vstup odmitl ("missing protocol field").
+    $prevIn = $null
+    try { $prevIn = [Console]::InputEncoding; [Console]::InputEncoding = $script:Utf8 } catch { $prevIn = $null }
+    try { $p = [System.Diagnostics.Process]::Start($psi) }
+    finally { if ($prevIn) { try { [Console]::InputEncoding = $prevIn } catch { } } }
+    if ($StdIn) {
+        $bytes = $script:Utf8.GetBytes($StdIn)
+        $p.StandardInput.BaseStream.Write($bytes, 0, $bytes.Length)
+        $p.StandardInput.BaseStream.Flush()
+    }
+    $p.StandardInput.BaseStream.Close()
     $errTask = $p.StandardError.ReadToEndAsync()
     $out = $p.StandardOutput.ReadToEnd()
     $p.WaitForExit()
@@ -89,7 +98,7 @@ function Get-AuthHeader([switch]$Renew) {
     if ($script:AuthHeader) { return $script:AuthHeader }
     $fill = Invoke-Git @('credential', 'fill') -Dir $script:KHome -StdIn $credIn
     $tok = ($fill.Out -split "`n" | Where-Object { $_ -like 'password=*' } | Select-Object -First 1)
-    if (-not $tok) { return $null }
+    if (-not $tok) { $script:LastAuthErr = ($fill.Err -split "`n" | Where-Object { $_ -notmatch '^\s+at ' } | Select-Object -First 3) -join ' | '; return $null }
     $script:CredOut = $fill.Out
     $script:AuthHeader = 'Bearer ' + $tok.Substring(9).Trim()
     return $script:AuthHeader
@@ -100,7 +109,7 @@ function Invoke-Forgejo([string]$Method, [string]$Path, $Body) {
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
     for ($attempt = 1; $attempt -le 2; $attempt++) {
         $h = Get-AuthHeader -Renew:($attempt -eq 2)
-        if (-not $h) { return [pscustomobject]@{ Ok = $false; Status = 0; Data = 'prihlaseni se nedokoncilo' } }
+        if (-not $h) { return [pscustomobject]@{ Ok = $false; Status = 0; Data = "prihlaseni se nedokoncilo (git: $($script:LastAuthErr))" } }
         $params = @{ Uri = "$($script:BaseUrl)/api/v1$Path"; Method = $Method; Headers = @{ Authorization = $h }; TimeoutSec = 30 }
         if ($null -ne $Body) {
             $params.Body = $script:Utf8.GetBytes(($Body | ConvertTo-Json -Depth 5 -Compress))
